@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MKSLB Finance Monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#064e3b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body data-theme="green">
+  
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Login View -->
+  <div id="login-view" class="view-section">
+    <div class="container" style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+      <div class="card" style="max-width: 400px; width: 100%;">
+        <div class="text-center space-y-4 mb-8">
+          <h1 class="italic text-accent">Portal Ahli Kariah</h1>
+          <p class="font-sans text-xs uppercase tracking-[0.3em] opacity-40">Masjid Kampung Sungai Lang Baru</p>
+        </div>
+        
+        <form id="login-form">
+          <div class="mb-4">
+            <label class="font-sans text-xs uppercase tracking-widest opacity-60 mb-2" style="display:block">ID Ahli Kariah (cth: KSLB10001)</label>
+            <input type="text" id="login-id" required placeholder="KSLBXXXXX" class="font-sans uppercase">
+          </div>
+          <div class="mb-8">
+            <label class="font-sans text-xs uppercase tracking-widest opacity-60 mb-2" style="display:block">No. Kad Pengenalan (12 Digit)</label>
+            <input type="password" id="login-ic" required placeholder="••••••••••••" class="font-sans tracking-widest">
+          </div>
+          
+          <p id="login-error" class="text-xs text-danger italic text-center mb-4 hidden">Kredensial tidak sah.</p>
+          
+          <button type="submit" class="btn-primary w-full">Log Masuk Portal</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App View -->
+  <div id="app-view" class="view-section hidden container">
+    <header class="header-section flex flex-col items-start gap-6 md:flex-row md:items-end justify-between">
+      <div>
+        <h1 class="italic">Masjid Kampung Sungai Lang Baru</h1>
+        <p class="font-sans text-xs uppercase tracking-[0.3em] text-muted mt-2">Laporan Kewangan • Telus & Amanah</p>
+      </div>
+      
+      <div class="flex flex-col items-start gap-4 md:items-end w-full md:w-auto">
+        <!-- Theme Selector -->
+        <div class="theme-selector" id="theme-selector">
+          <button class="theme-btn" data-set-theme="green" style="background-color: #10b981;"></button>
+          <button class="theme-btn" data-set-theme="beige" style="background-color: #d4d4d8;"></button>
+          <button class="theme-btn" data-set-theme="light" style="background-color: #f3f4f6;"></button>
+          <button class="theme-btn" data-set-theme="dark" style="background-color: #1f2937;"></button>
+          <button class="theme-btn" data-set-theme="chocolate" style="background-color: #78350f;"></button>
+          <button class="theme-btn" data-set-theme="yellow" style="background-color: #fef08a;"></button>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="nav-menu">
+          <button class="nav-btn active" data-nav="dashboard">Dashboard</button>
+          <button class="nav-btn" data-nav="infaq365">Infaq 365</button>
+        </div>
+        
+        <!-- User Info -->
+        <div class="text-right">
+          <div class="flex items-center gap-2 text-accent mb-2">
+            <span class="font-sans text-xs font-bold uppercase tracking-widest" id="current-user-name">User</span>
+            <button id="logout-btn" class="font-sans text-xs uppercase tracking-widest opacity-60 ml-4">Keluar</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <div id="view-dashboard">
+      <div class="card text-center mb-10">
+        <p class="card-title">Jumlah Dana Keseluruhan (Terkini)</p>
+        <div class="card-value"><span class="italic text-accent mr-2">RM</span><span id="grand-total">0.00</span></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+        <div class="card">
+          <p class="card-title">ToyyibPay (Digital)</p>
+          <div class="card-value mb-4">RM <span id="val-toyyib">1250.00</span></div>
+          <button class="btn-outline text-xs" onclick="updateFund('toyyib')">Update</button>
+        </div>
+        <div class="card">
+          <p class="card-title">E-Boss Bank Transfer</p>
+          <div class="card-value mb-4">RM <span id="val-bank">8400.00</span></div>
+          <button class="btn-outline text-xs" onclick="updateFund('bank')">Update</button>
+        </div>
+        <div class="card">
+          <p class="card-title">Tabung Pembangunan</p>
+          <div class="card-value mb-4">RM <span id="val-pembangunan">15000.00</span></div>
+          <button class="btn-outline text-xs" onclick="updateFund('pembangunan')">Update</button>
+        </div>
+      </div>
+      
+      <div class="flex justify-between items-center mb-8">
+        <h3 class="font-sans text-xs uppercase tracking-[0.3em] text-muted">Pecahan Tabung Khusus</h3>
+        <button id="add-project-btn" class="btn-outline text-xs hidden">+ Tambah Projek</button>
+      </div>
+
+      <!-- Add Project Form (Admin Only) -->
+      <div id="add-project-form" class="card mb-8 hidden">
+        <form id="form-new-project" class="font-sans text-xs uppercase tracking-widest">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="lg:col-span-2">
+              <label class="block mb-2 opacity-60">Nama Projek</label>
+              <input type="text" id="proj-name" required>
+            </div>
+            <div>
+              <label class="block mb-2 opacity-60">Sasaran (RM)</label>
+              <input type="number" id="proj-target" required>
+            </div>
+            <div>
+              <label class="block mb-2 opacity-60">Dana Awal (RM)</label>
+              <input type="number" id="proj-current" required value="0">
+            </div>
+            <div>
+              <label class="block mb-2 opacity-60">Status</label>
+              <select id="proj-status">
+                <option value="Active">Active</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-4 mt-6">
+            <button type="submit" class="btn-primary flex-1">Simpan Projek</button>
+            <button type="button" id="cancel-project-btn" class="btn-outline flex-1">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="projects-list" class="flex flex-col gap-6">
+        <!-- Projects injected via JS -->
+      </div>
+    </div>
+
+    <!-- Infaq 365 View -->
+    <div id="view-infaq365" class="hidden">
+      <div class="card text-center mb-8">
+        <h2 class="italic text-accent mb-4">Inisiatif Istiqomah</h2>
+        <p class="opacity-80 mb-8">Langgan Infaq 365. RM1 Sehari Untuk Akhirat.</p>
+        <div class="flex flex-col md:flex-row gap-4 justify-center">
+          <button class="btn-outline" onclick="infaq365('daily')">RM1 / Hari</button>
+          <button class="btn-primary" onclick="infaq365('yearly')">RM365 / Tahun</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

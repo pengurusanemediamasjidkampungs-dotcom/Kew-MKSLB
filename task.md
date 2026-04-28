@@ -1,0 +1,7 @@
+- [x] Jana ikon premium (192x192 & 512x512)
+- [x] Cipta fail `manifest.json`
+- [x] Cipta fail `sw.js` (Service Worker)
+- [x] Kemaskini `index.html` (Pautan Manifest & Meta Tags)
+- [x] Kemaskini `script.js` (Pendaftaran Service Worker)
+- [x] Kemaskini `Jalankan-Sistem.bat` (Server HTTP)
+- [x] Pengesahan Mod Offline

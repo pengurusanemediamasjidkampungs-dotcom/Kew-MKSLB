@@ -1,0 +1,14 @@
+[
+  {
+    "id": "KSLB10001",
+    "ic": "12345678910",
+    "name": "MUHAMMAD ADIB BIN MOHAMMAD WASIT",
+    "role": "user"
+  },
+  {
+    "id": "KSLB10002",
+    "ic": "12345678910",
+    "name": "MUHAMMAD AIMAN BIN MOHAMAD RAFEE",
+    "role": "admin"
+  }
+]
